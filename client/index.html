@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="M-Banking IAEBay – Modern GraphQL Client Dashboard untuk manajemen keuangan digital." />
+  <title>M-Banking IAEBay – GraphQL Client</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ── Animated Background ── -->
+<div class="bg-gradient">
+  <div class="orb"></div>
+  <div class="orb"></div>
+  <div class="orb"></div>
+</div>
+
+<!-- ══════════════════ LOGIN SCREEN ══════════════════ -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="brand-icon">🏦</div>
+      <h1>IAEBay M-Banking</h1>
+      <p>Masuk ke akun Anda untuk melanjutkan</p>
+    </div>
+
+    <form onsubmit="handleLogin(event)">
+      <div class="login-field">
+        <label for="login-userId">User ID</label>
+        <input type="number" id="login-userId" placeholder="Masukkan User ID Anda" autofocus />
+      </div>
+      <button type="submit" class="login-btn">🔐 Masuk ke Akun</button>
+    </form>
+
+    <div class="login-error" id="loginError"></div>
+
+    <div class="login-hint">
+      Masukkan User ID yang terdaftar di sistem
+    </div>
+  </div>
+</div>
+
+<!-- ── Sidebar Overlay ── -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<!-- ── Toast Container ── -->
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="app-layout">
+
+  <!-- ════════════════ SIDEBAR ════════════════ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">🏦</div>
+      <div class="brand-text">
+        <h2>IAEBay</h2>
+        <span>M-Banking</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-label">Menu Utama</div>
+      <button class="nav-item active" onclick="switchTab('dashboard', this)" id="nav-dashboard">
+        <span class="nav-icon">📊</span>
+        <span class="nav-text">Dashboard</span>
+      </button>
+      <button class="nav-item" onclick="switchTab('setor', this)" id="nav-setor">
+        <span class="nav-icon">⬆️</span>
+        <span class="nav-text">Setor Tunai</span>
+      </button>
+      <button class="nav-item" onclick="switchTab('tarik', this)" id="nav-tarik">
+        <span class="nav-icon">⬇️</span>
+        <span class="nav-text">Tarik Tunai</span>
+      </button>
+      <button class="nav-item" onclick="switchTab('transfer', this)" id="nav-transfer">
+        <span class="nav-icon">🔄</span>
+        <span class="nav-text">Transfer</span>
+      </button>
+
+      <div class="nav-label">Layanan</div>
+      <button class="nav-item" onclick="switchTab('bill', this)" id="nav-bill">
+        <span class="nav-icon">📄</span>
+        <span class="nav-text">Tagihan</span>
+      </button>
+      <button class="nav-item" onclick="switchTab('tabungan', this)" id="nav-tabungan">
+        <span class="nav-icon">🐷</span>
+        <span class="nav-text">Tabungan</span>
+      </button>
+      <button class="nav-item" onclick="switchTab('mutasi', this)" id="nav-mutasi">
+        <span class="nav-icon">📋</span>
+        <span class="nav-text">Riwayat Mutasi</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="avatar" id="sidebarAvatar">?</div>
+        <div class="user-info">
+          <span id="sidebarName">—</span>
+          <small id="sidebarId">Belum login</small>
+        </div>
+      </div>
+      <button class="logout-btn" onclick="handleLogout()">🚪 Keluar dari Akun</button>
+    </div>
+  </aside>
+
+  <!-- ════════════════ MAIN ════════════════ -->
+  <main class="main-area">
+
+    <header class="top-header">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="mobile-toggle" onclick="toggleSidebar()">☰</button>
+        <div class="page-title" id="pageTitle">Dashboard <span>Overview</span></div>
+      </div>
+      <div class="header-actions">
+        <div class="header-badge header-user-badge" id="headerUser">🔒 Private Mode</div>
+        <div class="header-badge online">
+          <div class="pulse-dot"></div>
+          Online
+        </div>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- ═══════════════ DASHBOARD ═══════════════ -->
+      <div id="page-dashboard" class="page active">
+
+        <!-- Hero Card — Only current user's balance -->
+        <div class="hero-card">
+          <div class="hero-content">
+            <div class="hero-top">
+              <div class="hero-greeting" id="heroGreeting">Selamat datang!</div>
+              <div class="hero-private-badge">🔒 Akun Privat</div>
+            </div>
+            <div class="hero-label">Saldo Anda</div>
+            <div class="hero-balance">
+              <span id="heroBalance">Rp —</span>
+              <button class="balance-toggle" onclick="toggleBalanceVisibility()" id="balanceToggle" title="Tampilkan / Sembunyikan saldo">👁</button>
+            </div>
+            <div class="hero-sub" id="heroSub">Memuat data…</div>
+            <div class="hero-grid">
+              <div class="hero-stat">
+                <div class="stat-label">Status Akun</div>
+                <div class="stat-value" id="statStatus">—</div>
+              </div>
+              <div class="hero-stat">
+                <div class="stat-label">Terakhir Diperbarui</div>
+                <div class="stat-value" id="statUpdated">—</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="section-title">Aksi Cepat</div>
+        <div class="quick-actions">
+          <button class="quick-action-btn" onclick="switchTab('setor', document.getElementById('nav-setor'))">
+            <div class="qa-icon qa-green">⬆️</div>
+            <span class="qa-label">Setor Tunai</span>
+          </button>
+          <button class="quick-action-btn" onclick="switchTab('tarik', document.getElementById('nav-tarik'))">
+            <div class="qa-icon qa-red">⬇️</div>
+            <span class="qa-label">Tarik Tunai</span>
+          </button>
+          <button class="quick-action-btn" onclick="switchTab('transfer', document.getElementById('nav-transfer'))">
+            <div class="qa-icon qa-indigo">🔄</div>
+            <span class="qa-label">Transfer</span>
+          </button>
+          <button class="quick-action-btn" onclick="switchTab('bill', document.getElementById('nav-bill'))">
+            <div class="qa-icon qa-purple">📄</div>
+            <span class="qa-label">Bayar Tagihan</span>
+          </button>
+        </div>
+
+        <!-- Recent Mutasi (own only) -->
+        <div class="glass-card">
+          <div class="card-header">
+            <h2><span class="card-icon icon-blue">📋</span> Transaksi Terakhir</h2>
+            <button class="btn btn-outline btn-sm" onclick="switchTab('mutasi', document.getElementById('nav-mutasi'))">Lihat Semua →</button>
+          </div>
+          <div id="dashboardMutasi" class="empty">
+            <span class="empty-icon">📋</span>
+            Memuat transaksi terakhir…
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════ SETOR TUNAI ═══════════════ -->
+      <div id="page-setor" class="page">
+        <div class="glass-card">
+          <div class="card-header">
+            <h2><span class="card-icon icon-green">⬆️</span> Setor Tunai</h2>
+          </div>
+          <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:18px">Tambah saldo ke akun Anda</p>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Nominal (Rp)</label>
+              <input type="number" class="form-input" id="st-amount" placeholder="Masukkan nominal setor" />
+            </div>
+          </div>
+          <button class="btn btn-success mt-16" onclick="setorTunai()">⬆️ Setor Sekarang</button>
+          <div class="result-box" id="r-setor"></div>
+        </div>
+      </div>
+
+      <!-- ═══════════════ TARIK TUNAI ═══════════════ -->
+      <div id="page-tarik" class="page">
+        <div class="glass-card">
+          <div class="card-header">
+            <h2><span class="card-icon icon-red">⬇️</span> Tarik Tunai</h2>
+          </div>
+          <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:18px">Tarik saldo dari akun Anda</p>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Nominal (Rp)</label>
+              <input type="number" class="form-input" id="tt-amount" placeholder="Masukkan nominal tarik" />
+            </div>
+          </div>
+          <button class="btn btn-danger mt-16" onclick="tarikTunai()">⬇️ Tarik Sekarang</button>
+          <div class="result-box" id="r-tarik"></div>
+        </div>
+      </div>
+
+      <!-- ═══════════════ TRANSFER ═══════════════ -->
+      <div id="page-transfer" class="page">
+        <div class="glass-card">
+          <div class="card-header">
+            <h2><span class="card-icon icon-indigo">🔄</span> Transfer ke Rekening Lain</h2>
+          </div>
+          <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:18px">Kirim uang dari akun Anda ke pengguna lain</p>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">ID Penerima</label>
+              <input type="number" class="form-input" id="tf-to" placeholder="Masukkan ID tujuan" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Nominal (Rp)</label>
+              <input type="number" class="form-input" id="tf-amount" placeholder="0" />
+            </div>
+          </div>
+          <button class="btn btn-primary mt-16" onclick="doTransfer()">🚀 Kirim Transfer</button>
+          <div class="result-box" id="r-transfer"></div>
+        </div>
+      </div>
+
+      <!-- ═══════════════ TAGIHAN ═══════════════ -->
+      <div id="page-bill" class="page">
+        <div class="glass-card">
+          <div class="card-header">
+            <h2><span class="card-icon icon-yellow">📄</span> Tagihan Saya</h2>
+            <button class="btn btn-outline btn-sm" onclick="loadBills()">🔃 Refresh</button>
+          </div>
+          <div id="tbl-bills" class="empty">
+            <span class="empty-icon">📋</span>
+            Memuat tagihan Anda…
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <div class="card-header">
+            <h2><span class="card-icon icon-green">💳</span> Bayar Tagihan</h2>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Bill ID</label>
+              <input type="number" class="form-input" id="bp-id" placeholder="ID tagihan" />
+            </div>
+          </div>
+          <button class="btn btn-success mt-16" onclick="bayarBill()">💳 Bayar Sekarang</button>
+          <div class="result-box" id="r-bill"></div>
+        </div>
+      </div>
+
+      <!-- ═══════════════ TABUNGAN ═══════════════ -->
+      <div id="page-tabungan" class="page">
+        <div class="glass-card">
+          <div class="card-header">
+            <h2><span class="card-icon icon-purple">🐷</span> Tabungan Saya</h2>
+            <button class="btn btn-outline btn-sm" onclick="loadTabungan()">🔃 Refresh</button>
+          </div>
+          <div id="tbl-tabungan" class="empty">
+            <span class="empty-icon">🐷</span>
+            Memuat tabungan Anda…
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <div class="card-header">
+            <h2><span class="card-icon icon-indigo">➕</span> Buat Rencana Tabungan Baru</h2>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Nama Rencana</label>
+              <input type="text" class="form-input" id="bt-name" placeholder="Contoh: Beli Motor" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Target (Rp)</label>
+              <input type="number" class="form-input" id="bt-target" placeholder="0" />
+            </div>
+          </div>
+          <button class="btn btn-primary mt-16" onclick="buatTabungan()">➕ Buat Tabungan</button>
+          <div class="result-box" id="r-buat-tab"></div>
+        </div>
+
+        <div class="glass-card">
+          <div class="card-header">
+            <h2><span class="card-icon icon-green">💰</span> Deposit ke Tabungan</h2>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Plan ID</label>
+              <input type="number" class="form-input" id="dep-planId" placeholder="ID rencana" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Nominal (Rp)</label>
+              <input type="number" class="form-input" id="dep-amount" placeholder="0" />
+            </div>
+          </div>
+          <button class="btn btn-success mt-16" onclick="depositTabungan()">💰 Deposit</button>
+          <div class="result-box" id="r-dep-tab"></div>
+        </div>
+      </div>
+
+      <!-- ═══════════════ MUTASI ═══════════════ -->
+      <div id="page-mutasi" class="page">
+        <div class="glass-card">
+          <div class="card-header">
+            <h2><span class="card-icon icon-blue">📋</span> Riwayat Mutasi Saya</h2>
+            <button class="btn btn-outline btn-sm" onclick="loadMutasi()">🔃 Refresh</button>
+          </div>
+          <div id="tbl-mutasi" class="empty">
+            <span class="empty-icon">📋</span>
+            Memuat riwayat mutasi…
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </main>
+</div><!-- /app-layout -->
+
+<script src="app.js"></script>
+</body>
+</html>

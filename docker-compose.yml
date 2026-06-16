@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+
+  # ── Database MySQL ──────────────────────────────────────────
+  db:
+    image: mysql:8.0
+    container_name: utsiaebay-db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: utsiaebay
+    ports:
+      - "3307:3306"          # host:container (3307 agar tidak bentrok dgn MySQL lokal)
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./backend/utsiaebay.sql:/docker-entrypoint-initdb.d/init.sql  # auto-import
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpassword"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Backend Node.js ─────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: utsiaebay-backend
+    restart: always
+    ports:
+      - "3000:3000"          # host:container
+    environment:
+      DB_HOST: db
+      DB_USER: root
+      DB_PASSWORD: rootpassword
+      DB_NAME: utsiaebay
+      DB_PORT: 3306
+      PORT: 3000
+    depends_on:
+      db:
+        condition: service_healthy   # tunggu DB sehat dulu
+
+volumes:
+  db_data:
