@@ -271,7 +271,7 @@ mutation {
 
 | Nama | NIM | Kontribusi |
 |---|---|---|
-| _(isi nama)_ | _(isi NIM)_ | GraphQL Schema & Resolver |
-| _(isi nama)_ | _(isi NIM)_ | Docker & Database Setup |
-| _(isi nama)_ | _(isi NIM)_ | REST API & Middleware |
-| _(isi nama)_ | _(isi NIM)_ | Frontend HTML Client |
+| _Panji Nugroho_ | _(isi NIM)_ | GraphQL Schema & Resolver |
+| _Nabeel Ghifari_ | _(isi NIM)_ | Docker & Database Setup |
+| _Fadlan Kevio_ | _(isi NIM)_ | REST API & Middleware |
+| _Agmar Fransiscus_ | _(isi NIM)_ | Frontend HTML Client |
